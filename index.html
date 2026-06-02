@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Clínica Médica de Grandes Animais</title>
+<style>
+  :root {
+    --primary: #1a4a7a;
+    --primary-dark: #0f2d4d;
+    --primary-light: #2563a8;
+    --accent: #e8f0fa;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --white: #ffffff;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e1;
+    --gray-600: #475569;
+    --gray-700: #334155;
+    --gray-800: #1e293b;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.10);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.16);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #0f2d4d 0%, #1a4a7a 50%, #2563a8 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 780px;
+    overflow: hidden;
+    animation: fadeIn .4s ease;
+  }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: var(--white);
+    padding: 28px 32px 22px;
+    text-align: center;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.30);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: .80; }
+
+  /* TELA DE CADASTRO */
+  #tela-cadastro { padding: 32px; }
+  #tela-cadastro h2 { font-size: 18px; font-weight: 700; color: var(--gray-800); margin-bottom: 6px; }
+  #tela-cadastro .sub { font-size: 13px; color: var(--gray-600); margin-bottom: 24px; }
+
+  .form-group { margin-bottom: 18px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; }
+  input, select {
+    width: 100%; padding: 11px 14px;
+    border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+    font-size: 15px; color: var(--gray-800);
+    transition: border-color .2s;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--primary-light); }
+
+  .btn-start {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: var(--white); border: none; border-radius: var(--radius-sm);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    transition: opacity .2s, transform .1s;
+    margin-top: 8px;
+  }
+  .btn-start:hover { opacity: .92; transform: translateY(-1px); }
+  .btn-start:active { transform: translateY(0); }
+
+  .aviso-bloqueio {
+    background: #fef2f2; border: 1px solid #fecaca;
+    border-radius: var(--radius-sm); padding: 16px;
+    color: var(--danger); font-size: 14px; text-align: center;
+    margin-top: 16px;
+  }
+
+  /* TELA DO QUIZ */
+  #tela-quiz { display: none; }
+
+  .quiz-top {
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .prog-label { font-size: 12px; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: .8px; }
+  .prog-bar-wrap { flex: 1; background: var(--gray-200); border-radius: 99px; height: 8px; margin: 0 12px; }
+  .prog-bar { height: 8px; background: linear-gradient(90deg, var(--primary), var(--primary-light)); border-radius: 99px; transition: width .4s ease; }
+
+  .timer-box {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--primary-dark); color: var(--white);
+    border-radius: 8px; padding: 6px 14px;
+    font-size: 18px; font-weight: 800; min-width: 60px; justify-content: center;
+  }
+  .timer-box.warn { background: #b45309; }
+  .timer-box.danger { background: var(--danger); animation: pulse .5s infinite alternate; }
+  @keyframes pulse { from { opacity:1; } to { opacity:.7; } }
+
+  .pontos-top {
+    background: var(--primary); color: var(--white);
+    border-radius: 8px; padding: 6px 12px;
+    font-size: 13px; font-weight: 700; text-align: center;
+  }
+  .pontos-top span { display: block; font-size: 10px; opacity: .75; font-weight: 400; }
+
+  .quiz-body { padding: 28px 32px 24px; }
+
+  .q-number {
+    font-size: 11px; font-weight: 700; color: var(--primary-light);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 16px; font-weight: 600; color: var(--gray-800);
+    line-height: 1.55; margin-bottom: 22px;
+  }
+
+  .opts-grid { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 13px 16px; border: 2px solid var(--gray-200);
+    border-radius: var(--radius-sm); cursor: pointer;
+    transition: border-color .15s, background .15s;
+    background: var(--white);
+  }
+  .opt:hover:not(.disabled) { border-color: var(--primary-light); background: var(--accent); }
+  .opt.selected { border-color: var(--primary); background: var(--accent); }
+  .opt.disabled { cursor: default; pointer-events: none; }
+  .opt-letter {
+    flex-shrink: 0; width: 28px; height: 28px;
+    background: var(--gray-100); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; color: var(--primary);
+    transition: background .15s, color .15s;
+  }
+  .opt.selected .opt-letter { background: var(--primary); color: var(--white); }
+  .opt-text { font-size: 14px; color: var(--gray-700); line-height: 1.4; padding-top: 3px; }
+
+  .btn-next {
+    width: 100%; margin-top: 22px; padding: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: var(--white); border: none; border-radius: var(--radius-sm);
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    transition: opacity .2s, transform .1s;
+    display: none;
+  }
+  .btn-next:hover { opacity: .92; transform: translateY(-1px); }
+  .btn-next.show { display: block; }
+
+  /* RESULTADO */
+  #tela-resultado { display: none; padding: 36px 32px; text-align: center; }
+  .res-icon { font-size: 56px; margin-bottom: 12px; }
+  #tela-resultado h2 { font-size: 22px; font-weight: 800; color: var(--gray-800); margin-bottom: 6px; }
+  #tela-resultado .res-sub { font-size: 14px; color: var(--gray-600); margin-bottom: 28px; }
+
+  .res-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    margin-bottom: 28px;
+  }
+  .res-card {
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm); padding: 16px 12px;
+  }
+  .res-card .rc-val { font-size: 26px; font-weight: 800; color: var(--primary); }
+  .res-card .rc-lbl { font-size: 11px; color: var(--gray-600); margin-top: 2px; font-weight: 600; text-transform: uppercase; letter-spacing: .7px; }
+  .res-card.green .rc-val { color: var(--success); }
+  .res-card.red .rc-val { color: var(--danger); }
+
+  .res-msg {
+    background: var(--accent); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm); padding: 16px;
+    font-size: 14px; color: var(--gray-700); line-height: 1.55;
+    margin-bottom: 24px;
+  }
+  .sheets-status {
+    font-size: 13px; color: var(--gray-600);
+    background: var(--gray-50); border-radius: 8px; padding: 12px;
+    margin-bottom: 20px;
+  }
+  .sheets-status.ok { color: var(--success); }
+  .sheets-status.err { color: var(--danger); }
+  .semgab-aviso {
+    font-size: 13px; color: var(--warning);
+    background: #fffbeb; border: 1px solid #fde68a;
+    border-radius: 8px; padding: 12px;
+    margin-bottom: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">GRANDES ANIMAIS</div>
+    <h1>Clínica Médica de Grandes Animais</h1>
+    <p>Laminite · Síndrome Navicular · Osteodistrofia Fibrosa · Síndrome Cólica · Prof. Alírio Jr.</p>
+  </div>
+
+  <!-- CADASTRO -->
+  <div id="tela-cadastro">
+    <h2>Identificação do Aluno</h2>
+    <p class="sub">Preencha seus dados antes de iniciar. Cada aluno pode realizar o quiz apenas uma vez.</p>
+    <div class="form-group">
+      <label for="inp-nome">Nome completo</label>
+      <input type="text" id="inp-nome" placeholder="Seu nome completo" autocomplete="off">
+    </div>
+    <button class="btn-start" onclick="iniciarQuiz()">Iniciar Quiz</button>
+    <div id="bloqueio-msg"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="tela-quiz">
+    <div class="quiz-top">
+      <span class="prog-label" id="prog-label">Q 1/25</span>
+      <div class="prog-bar-wrap"><div class="prog-bar" id="prog-bar" style="width:4%"></div></div>
+      <div class="timer-box" id="timer-box">1:20</div>
+    </div>
+    <div class="quiz-body">
+      <div class="q-number" id="q-number">Questão 1 de 25</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="opts-grid" id="opts-grid"></div>
+      <button class="btn-next" id="btn-next" onclick="proximaQuestao()">Próxima Questão →</button>
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div id="tela-resultado">
+    <div class="res-icon" id="res-icon">🏆</div>
+    <h2 id="res-titulo">Quiz Concluído!</h2>
+    <p class="res-sub" id="res-sub"></p>
+    <div class="res-grid">
+      <div class="res-card"><div class="rc-val" id="rc-pts">0</div><div class="rc-lbl">Pontuação</div></div>
+      <div class="res-card green"><div class="rc-val" id="rc-ac">0</div><div class="rc-lbl">Acertos</div></div>
+      <div class="res-card red"><div class="rc-val" id="rc-er">0</div><div class="rc-lbl">Erros</div></div>
+    </div>
+    <div class="semgab-aviso">🔒 O gabarito não é exibido aqui. Seu professor enviará o gabarito após o encerramento das avaliações.</div>
+    <div class="res-msg" id="res-msg"></div>
+    <div class="sheets-status" id="sheets-status">Enviando resultado...</div>
+  </div>
+</div>
+
+<script>
+// ======================= CONFIGURAÇÃO =======================
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwUcIViwbS6zZwdr46lrPArQXQlHKlV3cHJgsXsi6QrWvMinbBTfMuwupZyilVKbmu4FQ/exec';
+const TOTAL_TEMPO = 80; // 1min20s em segundos
+const PONTOS_MAX_QUESTAO = 10; // valor total 10 pontos = 25 questões × 0,4pt cada
+// ============================================================
+
+const perguntas = [
+  { // Q1 — A
+    q: "Na fisiopatologia da laminite alimentar, qual é a principal consequência da redução do pH no ceco após ingestão excessiva de carboidratos?",
+    opts: [
+      "Liberação de lipopolissacarídeos vasoativos por lise de bactérias gram-negativas",
+      "Aumento da produção de progesterona com vasodilatação periférica",
+      "Estímulo direto ao sistema nervoso simpático com vasoconstrição pulmonar",
+      "Conversão de glicogênio hepático em ácido láctico com hipoglicemia"
+    ],
+    c: 0
+  },
+  { // Q2 — B
+    q: "A laminite mecânica pode ocorrer em cavalos submetidos a suporte contralateral prolongado. Qual é o mecanismo fisiopatológico central dessa forma?",
+    opts: [
+      "Liberação de endotoxinas sistêmicas por infecção do membro oposto",
+      "Intensa fadiga de apoio causando comprometimento microvascular no membro sadio",
+      "Desequilíbrio hormonal por excesso de corticosteróides endógenos",
+      "Hipotensão digital progressiva por redução do retorno venoso sistêmico"
+    ],
+    c: 1
+  },
+  { // Q3 — C
+    q: "Qual é o principal mecanismo responsável pela necrose isquêmica do tecido lamelar na laminite?",
+    opts: [
+      "Hiperemia ativa com extravasamento de plasma e edema compressivo",
+      "Trombose venosa profunda nos vasos digitais com éstase sanguínea",
+      "Vasoconstrição com abertura de shunts arteriovenosos e redução da oferta de O₂",
+      "Infiltração leucocitária excessiva com liberação de enzimas proteolíticas"
+    ],
+    c: 2
+  },
+  { // Q4 — D
+    q: "Um cavalo em fase crônica de laminite apresenta deformação progressiva do casco e alteração da posição da 3ª falange. Qual estrutura exerce tração direta sobre a falange distal favorecendo sua rotação?",
+    opts: [
+      "Tendão extensor digital lateral",
+      "Ligamento sesamóideo colateral",
+      "Músculo interósseo médio",
+      "Tendão flexor digital profundo"
+    ],
+    c: 3
+  },
+  { // Q5 — A
+    q: "Na classificação de laminite aguda, em qual grau o animal se recusa a qualquer tentativa de erguer um membro anterior?",
+    opts: [
+      "Grau 3",
+      "Grau 4",
+      "Grau 2",
+      "Grau 1"
+    ],
+    c: 0
+  },
+  { // Q6 — B
+    q: "Na síndrome do navicular, a isquemia óssea progressiva é desencadeada por qual mecanismo primário?",
+    opts: [
+      "Infiltração bacteriana hematogênica nas arteríolas do osso navicular",
+      "Trombose nas arteríolas nutridoras por pressão repetitiva do TFDP sobre a face palmar",
+      "Depósito de cristais de cálcio nas arteríolas com calcificação e estenose",
+      "Reação autoimune contra o endotélio vascular periarticular"
+    ],
+    c: 1
+  },
+  { // Q7 — C
+    q: "Qual procedimento diagnóstico é fundamental para confirmação clínica da síndrome do navicular por anestesia regional seletiva?",
+    opts: [
+      "Bloqueio do nervo mediano alto para eliminar dor de origem tendinosa",
+      "Bloqueio epidural sacral para avaliação da dor por reflexo espinhal",
+      "Bloqueios anestésicos perinerais progressivos da região digital",
+      "Infiltração intra-articular da articulação metacarpofalângica distal"
+    ],
+    c: 2
+  },
+  { // Q8 — D
+    q: "Na osteodistrofia fibrosa equina ('cara inchada'), o excesso de fósforo na dieta desencadeia qual cascata fisiopatológica?",
+    opts: [
+      "Hiperfosforemia → retenção renal de Ca → hipercalcemia → calcificação ectópica",
+      "Hiperfosforemia → supressão do PTH → inibição da reabsorção óssea → osteopetrose",
+      "Hiperfosforemia → inibição da vit. D → supressão do PTH → hipocalcemia absortiva",
+      "Hipofosforemia → hipocalcemia → ativação do PTH → reabsorção óssea e fibrose"
+    ],
+    c: 3
+  },
+  { // Q9 — A
+    q: "Um cavalo jovem criado a pasto com capim angola (Brachiaria mutica) apresenta deformidade facial simétrica, fraturas espontâneas e perda dentária. Qual é o diagnóstico mais provável e o principal parâmetro laboratorial a ser avaliado?",
+    opts: [
+      "Osteodistrofia fibrosa por dieta hiperfosfatêmica; avaliação da relação Ca:P sérico e fosfatase alcalina",
+      "Raquitismo por deficiência de vitamina D; dosagem sérica de 25-OH-colecalciferol",
+      "Fluorose crónica por água contaminada; dosagem sérica e urinária de fluoretos",
+      "Hipervitaminose A por suplementação excessiva; avaliação hepática e densitometria óssea"
+    ],
+    c: 0
+  },
+  { // Q10 — B
+    q: "Qual é a principal distinção fisiopatológica entre cólica verdadeira e falsa cólica em equinos?",
+    opts: [
+      "Na falsa cólica, há sempre comprometimento do trato urinário, enquanto a verdadeira envolve exclusivamente o cólon",
+      "A cólica verdadeira origina-se exclusivamente do trato gastrintestinal, enquanto a falsa cólica mimetiza dor abdominal por afecções de outros órgãos",
+      "A falsa cólica é sempre reversível com analgesia, enquanto a verdadeira exige cirurgia de urgência",
+      "Na cólica verdadeira, os parâmetros vitais permanecem normais, ao contrário da falsa cólica"
+    ],
+    c: 1
+  },
+  { // Q11 — C
+    q: "Qual característica anatômica do equino o torna especialmente vulnerável à ruptura gástrica em casos de obstrução?",
+    opts: [
+      "Cardia hipotônica que permite refluxo, mas impede descompressão espontânea",
+      "Piloro estreito que impede o esvaziamento gástrico em situações de dilatação",
+      "Estômago pequeno sem capacidade de regurgitação ou vômito",
+      "Mucosa gástrica com baixa resistência osmótica, favorecendo ulceração aguda"
+    ],
+    c: 2
+  },
+  { // Q12 — D
+    q: "Na cascata fisiopatológica da obstrução intestinal com estrangulamento vascular, qual é a sequência correta dos eventos?",
+    opts: [
+      "Necrose → endotoxemia → distensão → hipóxia → choque",
+      "Hipóxia → distensão → necrose → obstrução → endotoxemia",
+      "Choque → necrose → hipóxia → distensão → endotoxemia",
+      "Obstrução → distensão → ↓ perfusão → hipóxia → necrose → endotoxemia → choque"
+    ],
+    c: 3
+  },
+  { // Q13 — A
+    q: "O 'Ciclo de Moon' na síndrome cólica descreve a progressão para falência orgânica múltipla. Qual evento central perpetua esse ciclo de retroalimentação?",
+    opts: [
+      "Redução do volume sanguíneo → estase e perda de plasma → anóxia capilar → acúmulo de catabólitos vasotrópicos dilatadores → menor retorno venoso",
+      "Hipervolemia splâncnica → distensão intestinal → compressão portal → estase hepática → colapso sistêmico",
+      "Ativação do sistema renina-angiotensina → vasoconstrição renal → oligúria → acidose → colapso cardiovascular",
+      "Liberação de histamina pelos mastócitos intestinais → vasodilatação local → extravasamento proteico → hipoproteinemia"
+    ],
+    c: 0
+  },
+  { // Q14 — B
+    q: "Em casos de cólica com endotoxemia, a ativação do ciclo do ácido araquidônico via fosfolipase A-2 leva à produção de mediadores. Qual mediador tem papel central na coagulação intravascular disseminada (CID)?",
+    opts: [
+      "Interleucina-4 com ação anticoagulante e vasodilatadora",
+      "Tromboxane A-2 com ação pró-agregante e vasoconstritora",
+      "Prostaciclina com ação pró-coagulante e vasoconstritora",
+      "Leucotrieno B-4 com ação diretamente coagulante sobre o fibrinogênio"
+    ],
+    c: 1
+  },
+  { // Q15 — C
+    q: "Em qual gradiente de frequência cardíaca a literatura classifica uma cólica equina como de provável indicação cirúrgica urgente?",
+    opts: [
+      "FC entre 44–60 bpm com estabilidade dos demais parâmetros",
+      "FC entre 60–80 bpm com mucosas levemente congestionadas",
+      "FC > 80–100 bpm persistente, associada a dor refratária e mucosas escuras",
+      "FC entre 50–70 bpm com TPC de 3–4 segundos e desidratação leve"
+    ],
+    c: 2
+  },
+  { // Q16 — D
+    q: "Na interpretação da paracentese abdominal em equinos com cólica, qual achado é mais indicativo de estrangulamento vascular intestinal?",
+    opts: [
+      "Líquido amarelo-palha com proteína < 2,5 g/dL e celularidade normal",
+      "Líquido turvo com leucocitose neutrofílica e proteína elevada, sem odor fétido",
+      "Líquido com conteúdo intestinal visível, indicando ruptura prévia",
+      "Líquido serossanguinolento com proteína elevada e hematócrito peritoneal aumentado"
+    ],
+    c: 3
+  },
+  { // Q17 — A
+    q: "Qual é o risco específico de usar Sulfato de Magnésio como laxante via sonda nasogástrica em equinos com cólica?",
+    opts: [
+      "Efeito osmótico que agrava a desidratação pré-existente",
+      "Inibição da motilidade intestinal por bloqueio neuromuscular",
+      "Precipitação de cálcio intestinal causando compactação secundária",
+      "Alcalose metabólica por absorção sistêmica do magnésio"
+    ],
+    c: 0
+  },
+  { // Q18 — B
+    q: "Na tiflocentese (cecocentese percutânea), qual é o ponto anatômico correto de punção?",
+    opts: [
+      "Fossa paralombar esquerda, 4 dedos abaixo das apófises transversas lombares",
+      "Fossa paralombar direita, 4 dedos abaixo das apófises transversas lombares, no centro do abaulamento",
+      "Linha média ventral, entre o processo xifoide e o umbigo",
+      "Flanco esquerdo, 2 dedos craniais ao tubérculo coxal"
+    ],
+    c: 1
+  },
+  { // Q19 — C
+    q: "Considerando a escala analgésica da síndrome cólica do menos ao mais potente, com suas respectivas doses, qual sequência está CORRETA?",
+    opts: [
+      "Flunixin 1,1 mg/kg IV → Hioscina 0,3 mg/kg IV → Xilazina 1,1 mg/kg IV → Butorfanol 0,08 mg/kg IV",
+      "Hioscina 0,3 mg/kg IV → Detomidina 20 µg/kg IV → Flunixin 1,1 mg/kg IV → Butorfanol 0,08 mg/kg IV",
+      "Hioscina 0,3 mg/kg IV → Flunixin 1,1 mg/kg IV → Xilazina 0,5–1,1 mg/kg IV ou Detomidina 10–40 µg/kg IV → Butorfanol 0,02–0,08 mg/kg IV",
+      "Dipirona 25 mg/kg IV → Xilazina 0,5 mg/kg IV → Flunixin 1,1 mg/kg IV → Detomidina 40 µg/kg IV"
+    ],
+    c: 2
+  },
+  { // Q20 — D
+    q: "Por que a Hioscina-N-butilbrometo (Buscopan) é contraindicada em casos de íleo paralítico?",
+    opts: [
+      "Causa hipotensão grave por bloqueio ganglionar simpático",
+      "Induz hiperperistaltismo reflexo que agrava a distensão intestinal",
+      "Provoca bradicardia severa por ação muscarínica central",
+      "Reduz a motilidade intestinal por ação anticolinérgica, agravando a atonia"
+    ],
+    c: 3
+  },
+  { // Q21 — A
+    q: "Na fluidoterapia a campo de um equino de 500 kg com 8% de desidratação, qual é o volume total de déficit a repor, segundo a fórmula clássica?",
+    opts: [
+      "24 litros",
+      "40 litros",
+      "16 litros",
+      "32 litros"
+    ],
+    c: 0
+  },
+  { // Q22 — B
+    q: "Em qual situação o uso de Gentamicina é formalmente contraindicado no tratamento de cólica equina grave?",
+    opts: [
+      "Quando associada à penicilina G procaína por antagonismo bactericida",
+      "Em animais com desidratação sem hidratação adequada prévia, pelo risco de nefrotoxicidade",
+      "Em potros com menos de 6 meses de idade pelo risco de ototoxicidade",
+      "Quando há leucopenia intensa, pois favorece resistência bacteriana"
+    ],
+    c: 1
+  },
+  { // Q23 — C
+    q: "Sobre a lidocaína IV como pró-cinético na síndrome cólica, qual afirmativa descreve CORRETAMENTE seu protocolo e mecanismo de ação?",
+    opts: [
+      "Age bloqueando receptores muscarínicos intestinais; dose de ataque: 3 mg/kg IV em bolus rápido, sem necessidade de manutenção",
+      "Age estimulando receptores beta-adrenérgicos no plexo mioentérico; indicada exclusivamente no pós-operatório de cirurgias do intestino delgado",
+      "Age bloqueando canais de sódio com estímulo à motilidade e efeito anti-inflamatório; bolus de 1,3 mg/kg IV lento seguido de manutenção a 0,05 mg/kg/min",
+      "Age inibindo a COX-2 intestinal com redução do edema de mucosa; dose única de 2 mg/kg IV associada obrigatoriamente ao flunixin meglumine"
+    ],
+    c: 2
+  },
+  { // Q24 — D
+    q: "Qual das afecções a seguir é considerada uma falsa cólica (pseudocólica) em equinos?",
+    opts: [
+      "Vólvulo do cólon maior com estrangulamento vascular",
+      "Timpanismo cecal primário com distensão da fossa paralombar direita",
+      "Compactação da flexura pélvica por sablose (ingestão de areia)",
+      "Torção uterina em égua gestante com contrações musculares uterinas intensas"
+    ],
+    c: 3
+  },
+  { // Q25 — A
+    q: "No tratamento da síndrome do navicular, isoxisuprina e pentoxifilina são utilizadas como vasodilatadores digitais. Qual afirmativa descreve CORRETAMENTE o mecanismo de ação dessas drogas?",
+    opts: [
+      "Ambas promovem vasodilatação periférica digital e melhora da perfusão nas arteríolas nutridoras do osso navicular; a pentoxifilina também reduz a viscosidade sanguínea, melhorando o fluxo microvascular",
+      "A isoxisuprina age como inibidor da COX-2 local, enquanto a pentoxifilina bloqueia receptores alfa-adrenérgicos causando vasodilatação sistêmica",
+      "Ambas atuam inibindo a atividade osteoclástica e reduzindo a reabsorção óssea, sendo indicadas apenas na fase aguda do processo",
+      "A isoxisuprina promove vasoconstrição venosa com redução do edema, enquanto a pentoxifilina estimula a neoformação óssea no navicular"
+    ],
+    c: 0
+  }
+];
+
+// ===================== ESTADO =====================
+let nomeAluno = '';
+let qAtual = 0, respostas = [], tempoRestante = 0, timerInterval = null;
+let pontuacaoTotal = 0, acertos = 0, erros = 0;
+let respondida = false, respostaAtual = -1;
+const PONT_POR_ACERTO = 0.4; // 25 × 0.4 = 10 pontos
+
+// ===================== INIT =====================
+function iniciarQuiz() {
+  const nome = document.getElementById('inp-nome').value.trim();
+  if (!nome) { alert('Preencha seu nome para continuar.'); return; }
+
+  const chave = 'quiz_ga_' + nome.toLowerCase().replace(/\s+/g,'_');
+  if (localStorage.getItem(chave)) {
+    document.getElementById('bloqueio-msg').innerHTML = '<div class="aviso-bloqueio">⛔ Você já realizou este quiz anteriormente. Cada aluno pode responder apenas uma vez.</div>';
+    return;
+  }
+
+  nomeAluno = nome;
+  localStorage.setItem(chave, '1');
+
+  document.getElementById('tela-cadastro').style.display = 'none';
+  document.getElementById('tela-quiz').style.display = 'block';
+  mostrarQuestao(0);
+}
+
+function mostrarQuestao(idx) {
+  qAtual = idx; respondida = false;
+  const q = perguntas[idx];
+  const letras = ['A','B','C','D'];
+
+  document.getElementById('q-number').textContent = `Questão ${idx+1} de ${perguntas.length}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('prog-label').textContent = `Q ${idx+1}/${perguntas.length}`;
+  document.getElementById('prog-bar').style.width = `${Math.round(((idx+1)/perguntas.length)*100)}%`;
+  respondida = false; respostaAtual = -1;
+  document.getElementById('btn-next').classList.remove('show');
+
+  const grid = document.getElementById('opts-grid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'opt';
+    div.dataset.idx = i;
+    div.innerHTML = `<div class="opt-letter">${letras[i]}</div><div class="opt-text">${opt}</div>`;
+    div.addEventListener('click', () => selecionarOpt(i));
+    grid.appendChild(div);
+  });
+
+  clearInterval(timerInterval);
+  tempoRestante = TOTAL_TEMPO;
+  atualizarTimer();
+  timerInterval = setInterval(() => {
+    tempoRestante--;
+    atualizarTimer();
+    if (tempoRestante <= 0) {
+      clearInterval(timerInterval);
+      if (!respondida) {
+        respondida = true;
+        registrarResposta(respostaAtual);
+        if (qAtual < perguntas.length - 1) {
+          setTimeout(() => mostrarQuestao(qAtual + 1), 800);
+        } else {
+          setTimeout(() => mostrarResultado(), 800);
+        }
+      }
+    }
+  }, 1000);
+}
+
+function atualizarTimer() {
+  const m = Math.floor(tempoRestante/60);
+  const s = tempoRestante % 60;
+  const box = document.getElementById('timer-box');
+  box.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  box.className = 'timer-box';
+  if (tempoRestante <= 20 && tempoRestante > 10) box.classList.add('warn');
+  else if (tempoRestante <= 10) box.classList.add('danger');
+}
+
+function selecionarOpt(idx) {
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach(o => o.classList.remove('selected'));
+  opts[idx].classList.add('selected');
+
+  respostaAtual = idx;
+  document.getElementById('btn-next').classList.add('show');
+  document.getElementById('btn-next').textContent =
+    qAtual < perguntas.length - 1 ? 'Próxima Questão →' : 'Ver Resultado →';
+}
+
+function registrarResposta(idx) {
+  const q = perguntas[qAtual];
+  const correto = (idx === q.c);
+  if (correto) {
+    const pts = PONT_POR_ACERTO * (tempoRestante / TOTAL_TEMPO) + (PONT_POR_ACERTO * 0.5);
+    pontuacaoTotal += Math.min(PONT_POR_ACERTO, pts);
+    acertos++;
+  } else {
+    erros++;
+  }
+  respostas.push({ q: qAtual, resp: idx, correta: correto });
+}
+
+function proximaQuestao() {
+  if (respostaAtual === -1) return;
+  respondida = true;
+  clearInterval(timerInterval);
+
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach(o => { o.classList.add('disabled'); o.style.pointerEvents = 'none'; });
+
+  registrarResposta(respostaAtual);
+
+  if (qAtual < perguntas.length - 1) {
+    mostrarQuestao(qAtual + 1);
+  } else {
+    mostrarResultado();
+  }
+}
+
+function mostrarResultado() {
+  clearInterval(timerInterval);
+  document.getElementById('tela-quiz').style.display = 'none';
+  document.getElementById('tela-resultado').style.display = 'block';
+
+  const pct = Math.round((acertos/perguntas.length)*100);
+  let icone = pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '📚';
+  let titulo = pct >= 80 ? 'Excelente desempenho!' : pct >= 60 ? 'Bom trabalho!' : 'Continue estudando!';
+
+  document.getElementById('res-icon').textContent = icone;
+  document.getElementById('res-titulo').textContent = titulo;
+  document.getElementById('res-sub').textContent = nomeAluno;
+  document.getElementById('rc-pts').textContent = pontuacaoTotal.toFixed(1);
+  document.getElementById('rc-ac').textContent = acertos;
+  document.getElementById('rc-er').textContent = erros;
+
+  const msgs = {
+    alta: 'Você demonstrou domínio sólido dos conteúdos de Laminite, Síndrome Navicular, Osteodistrofia Fibrosa e Síndrome Cólica. Parabéns!',
+    media: 'Bom desempenho! Revise os mecanismos fisiopatológicos e os protocolos terapêuticos para consolidar o aprendizado.',
+    baixa: 'Retome os materiais das aulas e o livro de referência. Foque especialmente nas fisiopatologias e nos critérios de decisão terapêutica.'
+  };
+  document.getElementById('res-msg').textContent = pct >= 80 ? msgs.alta : pct >= 60 ? msgs.media : msgs.baixa;
+
+  enviarSheets();
+}
+
+function enviarSheets() {
+  const agora = new Date();
+  const data = agora.toLocaleDateString('pt-BR');
+  const hora = agora.toLocaleTimeString('pt-BR');
+
+  const payload = {
+    acao: 'registrar',
+    nome: nomeAluno,
+    pontuacao: pontuacaoTotal.toFixed(2),
+    acertos: acertos,
+    erros: erros,
+    data: data,
+    hora: hora,
+    aba: 'Quiz 1'
+  };
+
+  const el = document.getElementById('sheets-status');
+  el.textContent = '⏳ Enviando resultado para o Google Sheets...';
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+  .then(r => r.text())
+  .then(() => {
+    el.className = 'sheets-status ok';
+    el.textContent = '✅ Resultado enviado com sucesso para o Google Sheets!';
+  })
+  .catch(() => {
+    el.className = 'sheets-status err';
+    el.textContent = '⚠️ Não foi possível enviar ao Sheets. Anote seus dados e informe o professor.';
+  });
+}
+</script>
+</body>
+</html>
